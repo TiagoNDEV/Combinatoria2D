@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Analise Combinatoria — Era Digital</title>
+  <meta name="description" content="Portal moderno e responsivo para aprender análise combinatória com simuladores, exemplos digitais e quiz."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0d1117; --panel:rgba(255,255,255,.06); --line:rgba(255,255,255,.15);
+      --text:#e6edf3; --muted:#9fb0c3;
+      --brand:#8b5cf6; --brand2:#06b6d4; --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444;
+      --radius-xl:22px; --radius:14px; --shadow:0 10px 30px rgba(0,0,0,.4), inset 0 0 0 1px rgba(255,255,255,.05);
+    }
+    [data-theme="light"]{ --bg:#f6f8fa; --panel:#ffffff; --text:#0a0c10; --muted:#5c6b7a; --line:#e5e7eb; --shadow:0 8px 24px rgba(18,18,18,.07); }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial;
+      background:
+        radial-gradient(1000px 700px at -10% -10%, rgba(139,92,246,.2), transparent 60%),
+        radial-gradient(1000px 700px at 110% 0%, rgba(6,182,212,.18), transparent 60%),
+        var(--bg);
+      color:var(--text);
+    }
+    a{color:inherit}
+    header{position:sticky; top:0; z-index:30; backdrop-filter:saturate(140%) blur(8px);
+      background:linear-gradient(180deg, rgba(13,17,23,.9), rgba(13,17,23,.55)); border-bottom:1px solid var(--line)}
+    [data-theme="light"] header{ background:linear-gradient(180deg, rgba(246,248,250,.9), rgba(246,248,250,.7)); }
+    .container{max-width:1100px; margin:0 auto; padding:14px 16px}
+    .topbar{display:flex; gap:10px; align-items:center; justify-content:space-between}
+    .brand{display:flex; gap:10px; align-items:center}
+    .logo{width:40px; height:40px; border-radius:12px; display:grid; place-items:center; font-weight:800; color:#fff;
+      background:conic-gradient(from 200deg, var(--brand), var(--brand2)); box-shadow:var(--shadow)}
+    h1{margin:0; font-size:clamp(18px, 4.5vw, 28px)}
+    .muted{color:var(--muted)}
+    .mode{display:flex; gap:6px; align-items:center}
+    .switch{position:relative; width:56px; height:30px; background:var(--panel); border:1px solid var(--line); border-radius:999px; cursor:pointer}
+    .switch i{position:absolute; top:2px; left:2px; width:26px; height:26px; background:linear-gradient(180deg,#fff, #dbeafe); border-radius:50%; transition:transform .25s}
+    [data-theme="light"] .switch i{transform:translateX(26px)}
+
+    main{padding:18px 0 80px}
+    .grid{display:grid; grid-template-columns:repeat(12,1fr); gap:14px}
+    .card{grid-column:span 12; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-xl); box-shadow:var(--shadow); padding:16px}
+    @media(min-width:980px){ .span-7{grid-column:span 7} .span-5{grid-column:span 5} .span-6{grid-column:span 6} .span-8{grid-column:span 8} .span-4{grid-column:span 4} }
+    .card h2{margin:2px 0 6px; font-size:clamp(18px, 3.4vw, 22px)}
+    .sub{font-size:12px; letter-spacing:.3px; text-transform:uppercase; color:var(--muted)}
+
+    .row{display:flex; flex-wrap:wrap; gap:10px; align-items:end}
+    .field{flex:1 1 160px; min-width:160px}
+    label{font-size:12px; color:var(--muted)}
+    input[type="number"], input[type="text"], select{
+      width:100%; padding:12px 14px; border-radius:14px; border:1px solid var(--line);
+      background:rgba(255,255,255,.05); color:var(--text); outline:none;
+    }
+    .btn{appearance:none; border:0; padding:12px 16px; border-radius:14px; color:#fff; font-weight:800; cursor:pointer;
+      background:linear-gradient(135deg, rgba(139,92,246,.95), rgba(6,182,212,.95));
+      box-shadow:var(--shadow); transition:.25s transform,.25s filter}
+    .btn:hover{transform:translateY(-2px)}
+    .btn.ghost{background:transparent; border:1px solid var(--line); color:var(--text)}
+
+    .result{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+    .bubble{padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid var(--line); font-weight:700}
+    .big{font-size:clamp(18px, 3.5vw, 26px)}
+    .steps{margin-top:8px; font-size:14px; color:var(--muted); overflow:auto; white-space:nowrap}
+
+    details{border:1px dashed var(--line); border-radius:14px; padding:10px 12px; background:rgba(255,255,255,.04)}
+    summary{cursor:pointer; font-weight:700}
+
+    .tabs{display:flex; gap:8px; margin-top:8px}
+    .tab{flex:1 1 auto; text-align:center; padding:10px; border-radius:12px; border:1px solid var(--line); cursor:pointer; user-select:none; background:rgba(255,255,255,.04)}
+    .tab[aria-selected="true"]{outline:2px solid rgba(139,92,246,.6); background:rgba(139,92,246,.10)}
+
+    .drag-area{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+    .tile{padding:10px 14px; background:rgba(255,255,255,.06); border:1px solid var(--line); border-radius:12px; cursor:grab; user-select:none}
+    .tile:active{cursor:grabbing}
+
+    .meter{height:12px; width:100%; background:rgba(255,255,255,.07); border-radius:999px; overflow:hidden; border:1px solid var(--line)}
+    .meter>i{display:block; height:100%; width:15%; background:linear-gradient(90deg,#ef4444,#f59e0b,#22c55e); filter:saturate(140%)}
+
+    .grid-avatars{display:grid; grid-template-columns:repeat(6,1fr); gap:8px}
+    .avatar{aspect-ratio:1; border-radius:14px; display:grid; place-items:center; font-size:22px; background:rgba(255,255,255,.07); border:1px solid var(--line)}
+
+    .quizQ{font-weight:700; margin:4px 0 10px}
+    .opts{display:grid; gap:8px}
+    .opt{padding:10px 12px; border:1px solid var(--line); border-radius:12px; cursor:pointer; background:rgba(255,255,255,.05)}
+    .opt[aria-checked="true"]{outline:2px solid rgba(139,92,246,.6); background:rgba(139,92,246,.12)}
+
+    .toast{position:fixed; right:16px; bottom:16px; padding:12px 16px; background:#0b1020; border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow)}
+    [data-theme="light"] .toast{background:#f3f4f6}
+
+    .progress{position:fixed; left:0; bottom:0; height:6px; width:100%; background:rgba(255,255,255,.06)}
+    .progress>i{display:block; height:100%; width:0%; background:linear-gradient(90deg, var(--brand), var(--brand2))}
+
+    footer{opacity:.8; text-align:center; padding:28px 0}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">Σ</div>
+        <div>
+          <h1>Combinatória Interativa — <span style="background:linear-gradient(90deg,var(--brand),var(--brand2)); -webkit-background-clip:text; background-clip:text; color:transparent">Era Digital</span></h1>
+          <div class="muted" style="font-size:12px">Aprenda por experimentos: calcule, arraste, explore e teste seu conhecimento.</div>
+        </div>
+      </div>
+      <div class="mode" title="Alternar tema claro/escuro">
+        <span class="muted" style="font-size:12px">Tema</span>
+        <div class="switch" id="themeSwitch" role="switch" aria-checked="false"><i></i></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <!-- Introdução -->
+      <section class="card span-8" id="intro">
+        <h2>O que é Análise Combinatória?</h2>
+        <p>
+          É o ramo da matemática que estuda <b>formas de contar</b> resultados possíveis sem precisar listar um por um.
+          Na era digital, ela explica desde o <b>tamanho do espaço de senhas</b> até <b>códigos, sorteios, arranjos</b> e
+          <b>organização de dados</b>.
+        </p>
+        <details>
+          <summary>Ver exemplos do dia a dia</summary>
+          <ul>
+            <li>Quantos <b>logins de 8 caracteres</b> posso criar? ⇒ <code>n^k</code></li>
+            <li>De quantas formas <b>ordenar 6 livros</b>? ⇒ <code>6!</code></li>
+            <li>Quantas equipes de <b>3 pessoas</b> posso formar dentre 10? ⇒ <code>C(10,3)</code></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="card span-4" id="teoria">
+        <h2>Teoria em 1 minuto</h2>
+        <ul class="muted" style="font-size:14px">
+          <li><b>Permutação</b>: ordenar todos os n ⇒ <code>n!</code></li>
+          <li><b>Arranjo</b>: escolher e ordenar k ⇒ <code>n!/(n−k)!</code></li>
+          <li><b>Combinação</b>: escolher k sem ordem ⇒ <code>n!/(k!(n−k)!)</code></li>
+          <li><b>Com repetição</b>: muitas vezes vira <code>n^k</code> (senhas)</li>
+          <li><b>Permutação c/ rep.</b>: <code>n!/(a!b!...)</code></li>
+        </ul>
+      </section>
+
+      <!-- Calculadora principal com abas -->
+      <section class="card span-7" id="calc">
+        <h2>Calculadora passo a passo</h2>
+        <div class="sub">Permutação, Arranjo, Combinação e Repetições</div>
+
+        <div class="tabs" role="tablist" aria-label="Tipos de cálculo">
+          <div class="tab" role="tab" id="tabPerm" aria-controls="panelPerm" aria-selected="true">Permutação</div>
+          <div class="tab" role="tab" id="tabArrNR" aria-controls="panelArrNR">Arranjo (sem rep.)</div>
+          <div class="tab" role="tab" id="tabArrR" aria-controls="panelArrR">Arranjo (com rep.)</div>
+          <div class="tab" role="tab" id="tabComb" aria-controls="panelComb">Combinação</div>
+          <div class="tab" role="tab" id="tabPermRep" aria-controls="panelPermRep">Permut. c/ rep.</div>
+        </div>
+
+        <div id="panelPerm" role="tabpanel" aria-labelledby="tabPerm" style="margin-top:12px">
+          <p class="muted">Ordena todos os elementos. Ex.: organizar ícones em uma grade.</p>
+          <div class="row">
+            <div class="field"><label>n (elementos)</label><input id="p-n" type="number" min="0" value="6"></div>
+            <button class="btn" id="p-calc">Calcular</button>
+          </div>
+          <div class="result"><div class="bubble">n!</div><div class="big" id="p-res">—</div><button class="btn ghost" data-copy="p-res">Copiar</button></div>
+          <div class="steps" id="p-steps"></div>
+        </div>
+
+        <div id="panelArrNR" role="tabpanel" aria-labelledby="tabArrNR" hidden style="margin-top:12px">
+          <p class="muted">Escolhe e ordena <b>k</b> dentre <b>n</b> (sem repetir). Ex.: top 3 colocados.</p>
+          <div class="row">
+            <div class="field"><label>n</label><input id="an-n" type="number" min="0" value="10"></div>
+            <div class="field"><label>k</label><input id="an-k" type="number" min="0" value="3"></div>
+            <button class="btn" id="an-calc">Calcular</button>
+          </div>
+          <div class="result"><div class="bubble">A(n,k)</div><div class="big" id="an-res">—</div><button class="btn ghost" data-copy="an-res">Copiar</button></div>
+          <div class="steps" id="an-steps"></div>
+        </div>
+
+        <div id="panelArrR" role="tabpanel" aria-labelledby="tabArrR" hidden style="margin-top:12px">
+          <p class="muted">Permite repetir. Ex.: códigos/senhas com alfabeto de tamanho n.</p>
+          <div class="row">
+            <div class="field"><label>n</label><input id="ar-n" type="number" min="1" value="4"></div>
+            <div class="field"><label>k</label><input id="ar-k" type="number" min="1" value="5"></div>
+            <button class="btn" id="ar-calc">Calcular</button>
+          </div>
+          <div class="result"><div class="bubble">n^k</div><div class="big" id="ar-res">—</div><button class="btn ghost" data-copy="ar-res">Copiar</button></div>
+          <div class="steps" id="ar-steps"></div>
+        </div>
+
+        <div id="panelComb" role="tabpanel" aria-labelledby="tabComb" hidden style="margin-top:12px">
+          <p class="muted">Escolhe <b>k</b> sem ordem. Ex.: montar um grupo de projeto.</p>
+          <div class="row">
+            <div class="field"><label>n</label><input id="c-n" type="number" min="0" value="12"></div>
+            <div class="field"><label>k</label><input id="c-k" type="number" min="0" value="5"></div>
+            <button class="btn" id="c-calc">Calcular</button>
+          </div>
+          <div class="result"><div class="bubble">C(n,k)</div><div class="big" id="c-res">—</div><button class="btn ghost" data-copy="c-res">Copiar</button></div>
+          <div class="steps" id="c-steps"></div>
+        </div>
+
+        <div id="panelPermRep" role="tabpanel" aria-labelledby="tabPermRep" hidden style="margin-top:12px">
+          <p class="muted">Quando há itens repetidos (ex.: letras iguais em uma palavra).</p>
+          <div class="row">
+            <div class="field"><label>n total</label><input id="pr-n" type="number" min="0" value="7"></div>
+            <div class="field" style="min-width:250px"><label>Multiconjunto (ex.: 2,2,3)</label><input id="pr-m" type="text" placeholder="ex.: 2,2,3"></div>
+            <button class="btn" id="pr-calc">Calcular</button>
+          </div>
+          <div class="result"><div class="bubble">n!/(a!b!...)</div><div class="big" id="pr-res">—</div><button class="btn ghost" data-copy="pr-res">Copiar</button></div>
+          <div class="steps" id="pr-steps"></div>
+        </div>
+      </section>
+
+      <!-- Experimento de arrastar -->
+      <section class="card span-5" id="drag">
+        <h2>Experimente: permute arrastando</h2>
+        <div class="sub">Arraste as letras para criar uma nova ordem (permutação)</div>
+        <div class="row">
+          <input id="word" type="text" value="MATH" maxlength="8" aria-label="palavra para permutar">
+          <button class="btn" id="setWord">Gerar blocos</button>
+          <div class="bubble" id="permCount">—</div>
+        </div>
+        <div class="drag-area" id="dragArea" aria-live="polite"></div>
+        <div class="muted" style="font-size:12px; margin-top:6px">Dica: número de ordens possíveis = permutação das letras considerando repetição.</div>
+      </section>
+
+      <!-- Senhas e entropia -->
+      <section class="card span-6" id="passwords">
+        <h2>Força do espaço de senhas</h2>
+        <div class="sub">Produto cartesiano de alfabetos → <code>n^k</code></div>
+        <div class="row" style="margin-top:6px">
+          <div class="field"><label>Comprimento (k)</label><input id="len" type="number" min="1" value="8"></div>
+          <div class="field" style="min-width:230px">
+            <label>Conjunto de caracteres</label>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:14px">
+              <label><input type="checkbox" class="set" value="26" checked/> a–z</label>
+              <label><input type="checkbox" class="set" value="26" checked/> A–Z</label>
+              <label><input type="checkbox" class="set" value="10" checked/> 0–9</label>
+              <label><input type="checkbox" class="set" value="32"/> símbolos</label>
+            </div>
+          </div>
+          <button class="btn" id="btnSenha">Estimar</button>
+        </div>
+        <div class="result" style="margin-top:10px"><div class="bubble">Espaço</div><div class="big" id="passSpace">—</div></div>
+        <div class="meter" style="margin-top:10px"><i id="meterBar" style="width:15%"></i></div>
+        <div class="steps" id="passInfo"></div>
+      </section>
+
+      <!-- Regra do Produto com avatares -->
+      <section class="card span-6" id="produto">
+        <h2>Regra do Produto: avatares</h2>
+        <div class="sub">Total = multiplicar as opções independentes</div>
+        <div class="row" style="margin-top:6px">
+          <div class="field"><label>Cores de fundo</label><input id="optBg" type="number" min="1" value="3"></div>
+          <div class="field"><label>Olhos</label><input id="optEye" type="number" min="1" value="4"></div>
+          <div class="field"><label>Boca</label><input id="optMouth" type="number" min="1" value="4"></div>
+          <div class="field"><label>Acessórios</label><input id="optAcc" type="number" min="1" value="3"></div>
+          <button class="btn" id="btnAvatar">Gerar</button>
+        </div>
+        <div class="result" style="margin-top:8px">
+          <div class="bubble">Total possível</div>
+          <div class="big" id="avatarTotal">—</div>
+          <div class="bubble" id="avatarFormula">—</div>
+        </div>
+        <div class="grid-avatars" id="avatars" style="margin-top:10px"></div>
+        <div class="muted" style="font-size:12px; margin-top:6px">*Amostras do espaço total</div>
+      </section>
+
+      <!-- Quiz -->
+      <section class="card span-8" id="quizCard">
+        <h2>Quiz rápido</h2>
+        <div class="sub">Teste seu entendimento com feedback imediato</div>
+        <div id="quiz"></div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="nextQ">Nova questão</button>
+          <div class="bubble" id="score">Pontuação: 0</div>
+        </div>
+      </section>
+
+      <!-- Dicas e estudo -->
+      <section class="card span-4" id="study">
+        <h2>Como estudar</h2>
+        <ul class="muted" style="font-size:14px">
+          <li>Compare <b>arranjo × combinação</b>: a diferença é a ordem.</li>
+          <li>Faça <b>estimas</b> usando potência de 10 para checar plausibilidade.</li>
+          <li>Use <b>BigInt</b> para números grandes (já incluído no app).</li>
+          <li>Leia o passo a passo após cada cálculo.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+  <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+  <footer class="container muted" style="font-size:12px">Feito para estudos — design moderno, acessível e responsivo. Hospede este arquivo como <b>index.html</b> no GitHub Pages, Netlify ou Vercel.</footer>
+
+  <script>
+    // ========= Tema claro/escuro =========
+    const root=document.documentElement; const switchEl=document.getElementById('themeSwitch');
+    const saved=localStorage.getItem('theme'); if(saved) document.body.setAttribute('data-theme', saved);
+    switchEl.addEventListener('click',()=>{
+      const cur=document.body.getAttribute('data-theme'); const next = cur==='light'? '' : 'light';
+      if(next) document.body.setAttribute('data-theme','light'); else document.body.removeAttribute('data-theme');
+      localStorage.setItem('theme', next? 'light' : '');
+      switchEl.setAttribute('aria-checked', next? 'true':'false');
+    });
+
+    // ========= Helpers BigInt e formato =========
+    const toBig = (x)=> BigInt(Math.max(0, Number(x||0)));
+    const fmt = (nBig)=>{
+      const s = nBig.toString();
+      if (s.length <= 15) return Number(s).toLocaleString('pt-BR');
+      const mant = s.slice(0,3); const exp = s.length-1; return `${mant[0]}.${mant.slice(1)}e+${exp}`;
+    };
+    const factorial = (n)=>{ n=toBig(n); if (n<2n) return 1n; let r=1n; for(let i=2n;i<=n;i++) r*=i; return r };
+    const falling = (n,k)=>{ n=toBig(n); k=toBig(k); if (k===0n) return 1n; if (k>n) return 0n; let r=1n; for(let i=0n;i<k;i++) r*=(n-i); return r };
+    const power = (n,k)=>{ n=toBig(n); k=toBig(k); let r=1n; for(let i=0n;i<k;i++) r*=n; return r };
+    const comb = (n,k)=>{ n=toBig(n); k=toBig(k); if (k>n) return 0n; if (k>n-k) k=n-k; let num=1n, den=1n; for(let i=1n;i<=k;i++){ num*=(n-(i-1n)); den*=i } return num/den };
+
+    // ========= Abas acessíveis =========
+    const tabs = [
+      {tab:'tabPerm', panel:'panelPerm'},
+      {tab:'tabArrNR', panel:'panelArrNR'},
+      {tab:'tabArrR', panel:'panelArrR'},
+      {tab:'tabComb', panel:'panelComb'},
+      {tab:'tabPermRep', panel:'panelPermRep'},
+    ];
+    tabs.forEach(({tab,panel},idx)=>{
+      const t=document.getElementById(tab), p=document.getElementById(panel);
+      t.addEventListener('click',()=>selectTab(idx));
+      t.addEventListener('keydown',e=>{ if(e.key==='ArrowRight') selectTab((idx+1)%tabs.length); if(e.key==='ArrowLeft') selectTab((idx-1+tabs.length)%tabs.length) });
+    });
+    function selectTab(i){
+      tabs.forEach(({tab,panel},idx)=>{
+        const t=document.getElementById(tab), p=document.getElementById(panel);
+        const sel = idx===i; t.setAttribute('aria-selected', sel); p.hidden=!sel;
+      });
+    }
+
+    // ========= Copiar =========
+    document.querySelectorAll('[data-copy]').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const id=btn.getAttribute('data-copy'); const txt=document.getElementById(id).textContent;
+        if(!txt || txt==='—') return; navigator.clipboard.writeText(txt).then(()=>toast('Copiado!'))
+      })
+    })
+
+    // ========= Calculadoras =========
+    document.getElementById('p-calc').addEventListener('click',()=>{
+      const n=Number(document.getElementById('p-n').value);
+      const val=factorial(n);
+      document.getElementById('p-res').textContent=fmt(val);
+      const seq = Array.from({length:n},(_,i)=>n-i).join('·');
+      document.getElementById('p-steps').innerHTML = `n! = ${n}! = ${seq} = <code>${fmt(val)}</code>`;
+    });
+    document.getElementById('an-calc').addEventListener('click',()=>{
+      const n=Number(document.getElementById('an-n').value); const k=Number(document.getElementById('an-k').value);
+      const val=falling(n,k);
+      document.getElementById('an-res').textContent=fmt(val);
+      document.getElementById('an-steps').innerHTML = `A(n,k) = n!/(n−k)! = ${n}!/${n-k}! = <code>${fmt(val)}</code>`;
+    });
+    document.getElementById('ar-calc').addEventListener('click',()=>{
+      const n=Number(document.getElementById('ar-n').value); const k=Number(document.getElementById('ar-k').value);
+      const val=power(n,k);
+      document.getElementById('ar-res').textContent=fmt(val);
+      document.getElementById('ar-steps').innerHTML = `n^k = ${n}^${k} = <code>${fmt(val)}</code>`;
+    });
+    document.getElementById('c-calc').addEventListener('click',()=>{
+      const n=Number(document.getElementById('c-n').value); const k=Number(document.getElementById('c-k').value);
+      const val=comb(n,k);
+      document.getElementById('c-res').textContent=fmt(val);
+      document.getElementById('c-steps').innerHTML = `C(n,k) = n!/(k!(n−k)!) = C(${n},${k}) = <code>${fmt(val)}</code>`;
+    });
+    document.getElementById('pr-calc').addEventListener('click',()=>{
+      const n=Number(document.getElementById('pr-n').value);
+      const parts=(document.getElementById('pr-m').value||'').split(',').map(s=>Number(s.trim())).filter(x=>x>0);
+      const sum=parts.reduce((a,b)=>a+b,0);
+      if(!parts.length || sum!==n){
+        document.getElementById('pr-res').textContent='—';
+        document.getElementById('pr-steps').innerHTML = `<span style="color:var(--warn)">Soma das repetições deve ser n.</span>`; return;
+      }
+      const num=factorial(n); const den=parts.map(factorial).reduce((a,b)=>a*b,1n);
+      const val=num/den;
+      document.getElementById('pr-res').textContent=fmt(val);
+      document.getElementById('pr-steps').innerHTML = `n!/(a!b!...) = ${n}!/(${parts.join('!·')}!) = <code>${fmt(val)}</code>`;
+    });
+
+    // ========= Arraste para permutar =========
+    const dragArea=document.getElementById('dragArea');
+    const wordInput=document.getElementById('word');
+    const setWordBtn=document.getElementById('setWord');
+    const permCount=document.getElementById('permCount');
+
+    function setupTiles(){
+      const w = (wordInput.value||'').trim().toUpperCase().slice(0,8) || 'MATH';
+      dragArea.innerHTML='';
+      const counts={}; [...w].forEach(ch=>counts[ch]=(counts[ch]||0)+1);
+      const total = Object.values(counts).reduce((a,b)=>a+b,0);
+      let val=factorial(total);
+      Object.values(counts).forEach(c=> val/=factorial(c));
+      permCount.textContent = `Permutações distintas: ${fmt(val)}`;
+      [...w].forEach((ch,i)=>{
+        const t=document.createElement('div'); t.className='tile'; t.textContent=ch; t.draggable=true; t.dataset.idx=i;
+        t.addEventListener('dragstart',e=>{ e.dataTransfer.setData('text/plain', t.dataset.idx); });
+        t.addEventListener('dragover',e=>{ e.preventDefault(); });
+        t.addEventListener('drop',e=>{ e.preventDefault(); const from=Number(e.dataTransfer.getData('text/plain')); const to=[...dragArea.children].indexOf(t); swapTiles(from,to); });
+        dragArea.appendChild(t);
+      });
+    }
+    function swapTiles(from,to){
+      const tiles=[...dragArea.children]; if(from===to) return; const a=tiles[from], b=tiles[to];
+      if (from<to) dragArea.insertBefore(b, a); else dragArea.insertBefore(a, b);
+      toast('Você criou uma nova permutação!');
+    }
+    setWordBtn.addEventListener('click', setupTiles); setupTiles();
+
+    // ========= Senhas =========
+    const lenEl=document.getElementById('len');
+    const sets=[...document.querySelectorAll('.set')];
+    const passSpaceEl=document.getElementById('passSpace');
+    const passInfoEl=document.getElementById('passInfo');
+    const meterBar=document.getElementById('meterBar');
+
+    function log2Big(n){
+      const s=n.toString(); const log10=s.length-1+Math.log10(Number('1.'+s.slice(0,15))); return log10/Math.log10(2);
+    }
+    function estimate(){
+      const k=Math.max(1, Number(lenEl.value||1)); const alphabet=sets.filter(i=>i.checked).map(i=>Number(i.value)).reduce((a,b)=>a+b,0);
+      const space=power(alphabet,k); passSpaceEl.textContent=fmt(space);
+      const bits=log2Big(space); const verdict = bits<40? 'fraco' : bits<64? 'médio' : bits<80? 'bom' : bits<100? 'forte' : 'muito forte';
+      passInfoEl.innerHTML = `Alfabeto=<b>${alphabet}</b> · k=<b>${k}</b> ⇒ <code>${alphabet}<sup>${k}</sup></code> = <b>${fmt(space)}</b> (~ <b>${Math.round(bits)}</b> bits, ${verdict}).`;
+      meterBar.style.width = Math.min(100, Math.round(bits/1.2)) + '%';
+    }
+    document.getElementById('btnSenha').addEventListener('click', estimate); estimate();
+
+    // ========= Avatares (regra do produto) =========
+    const bg=['#0ea5e9','#22c55e','#a855f7','#f43f5e','#eab308','#06b6d4','#14b8a6','#8b5cf6'];
+    const eyes=['👀','😎','🧐','🤓','😉','😊'];
+    const mouths=['😀','😐','😮','😁','😛','😏'];
+    const accs=['🎩','🎧','👑','🧢','😺','⭐'];
+
+    const avatarTotal=document.getElementById('avatarTotal');
+    const avatarFormula=document.getElementById('avatarFormula');
+    const avatarGrid=document.getElementById('avatars');
+
+    function sample(arr,k){ const out=[]; for(let i=0;i<k;i++) out.push(arr[Math.floor(Math.random()*arr.length)]); return out; }
+
+    function genAvatars(){
+      const oBg=Math.max(1, Number(document.getElementById('optBg').value||1));
+      const oEye=Math.max(1, Number(document.getElementById('optEye').value||1));
+      const oM=Math.max(1, Number(document.getElementById('optMouth').value||1));
+      const oA=Math.max(1, Number(document.getElementById('optAcc').value||1));
+      const total=toBig(oBg)*toBig(oEye)*toBig(oM)*toBig(oA);
+      avatarTotal.textContent=fmt(total); avatarFormula.textContent=`${oBg}×${oEye}×${oM}×${oA}`;
+      avatarGrid.innerHTML='';
+      const BG=sample(bg,12), E=sample(eyes,12), M=sample(mouths,12), A=sample(accs,12);
+      for(let i=0;i<12;i++){
+        const d=document.createElement('div'); d.className='avatar'; d.style.background=BG[i]+'33'; d.style.borderColor=BG[i]+'88'; d.textContent=`${E[i]}${M[i]} ${A[i]}`; avatarGrid.appendChild(d);
+      }
+    }
+    document.getElementById('btnAvatar').addEventListener('click', genAvatars); genAvatars();
+
+    // ========= Quiz =========
+    const quizEl=document.getElementById('quiz');
+    const nextQ=document.getElementById('nextQ');
+    const scoreEl=document.getElementById('score');
+    let score=0;
+
+    function randInt(a,b){ return Math.floor(Math.random()*(b-a+1))+a }
+    function makeQ(){
+      const kind = randInt(1,4);
+      if(kind===1){ // combinação
+        const n=randInt(6,14), k=randInt(2, Math.min(5,n-1));
+        const correct=comb(n,k);
+        const opts=[correct, comb(n,k-1), falling(n,k), power(n,k)];
+        return {text:`Quantas equipes de ${k} alunos posso formar dentre ${n}?`, correct:String(correct), opts:shuffleFmt(opts)}
+      }
+      if(kind===2){ // arranjo sem repetição
+        const n=randInt(7,12), k=randInt(2,5); const correct=falling(n,k);
+        const opts=[correct, comb(n,k), power(n,k), factorial(n)];
+        return {text:`De quantas maneiras posso ordenar ${k} senhas distintas extraídas de ${n}? (ordem importa, sem repetição)`, correct:String(correct), opts:shuffleFmt(opts)}
+      }
+      if(kind===3){ // permutação
+        const n=randInt(5,9); const correct=factorial(n);
+        const opts=[correct, falling(n,2), comb(n,2), power(n,2)];
+        return {text:`Quantas ordenações possíveis existem para ${n} livros diferentes na prateleira?`, correct:String(correct), opts:shuffleFmt(opts)}
+      }
+      // arranjo com repetição (senhas)
+      const n=[26,36,62][randInt(0,2)], k=randInt(4,8); const correct=power(n,k);
+      const opts=[correct, falling(n,k), comb(n,k), factorial(k)];
+      return {text:`Com alfabeto de ${n} símbolos e comprimento ${k}, quantas sequências possíveis existem? (repetição permitida)`, correct:String(correct), opts:shuffleFmt(opts)}
+    }
+    function shuffleFmt(arr){
+      const a=[...arr]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]] }
+      return a.map(v=>({key:Math.random().toString(36).slice(2), label:fmt(v)}));
+    }
+    function renderQ(){
+      quizEl.innerHTML=''; const q=makeQ();
+      const qEl=document.createElement('div'); qEl.className='quizQ'; qEl.textContent=q.text; quizEl.appendChild(qEl);
+      const opts=document.createElement('div'); opts.className='opts'; quizEl.appendChild(opts);
+      q.opts.forEach(o=>{
+        const b=document.createElement('div'); b.className='opt'; b.setAttribute('role','radio'); b.setAttribute('aria-checked','false'); b.textContent=o.label;
+        b.addEventListener('click',()=>{
+          const ok = (o.label===fmt(BigInt(q.correct)));
+          if(ok){ score++; toast('✅ Correto!'); } else { toast('❌ Não é isso.'); }
+          scoreEl.textContent=`Pontuação: ${score}`; renderQ();
+        });
+        opts.appendChild(b);
+      });
+    }
+    nextQ.addEventListener('click', renderQ); renderQ();
+
+    // ========= Progresso de estudo (observa seções vistas) =========
+    const progressBar=document.getElementById('progressBar');
+    const sections=['intro','teoria','calc','drag','passwords','produto','quizCard','study'];
+    const seen=new Set();
+    const io=new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ if(e.isIntersecting) { seen.add(e.target.id); updateProgress(); } });
+    },{threshold:.5});
+    sections.forEach(id=>{ const el=document.getElementById(id); if(el) io.observe(el); });
+    function updateProgress(){ const pct=Math.round((seen.size/sections.length)*100); progressBar.style.width=pct+'%'; }
+
+    // ========= Toast =========
+    const toastEl=document.getElementById('toast'); let toastTimer=null;
+    function toast(msg){ toastEl.textContent=msg; toastEl.hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>toastEl.hidden=true, 1200); }
+  </script>
+</body>
+</html>
